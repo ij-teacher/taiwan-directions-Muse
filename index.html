@@ -37,7 +37,7 @@ button:active{transform:scale(.97)}
 .countyLabel{font-size:9px;font-weight:700;fill:#075985;text-anchor:middle;pointer-events:none}
 .dot{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#fff;border:2.5px solid #0284c7;color:#0369a1;font-size:.62rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0;line-height:1.05;text-align:center}
 .dot:active{transform:scale(.92)}
-.compassRose{position:absolute;right:10px;top:8px;text-align:center;color:#0369a1;font-weight:900;line-height:1.15;font-size:.85rem}
+.compassRose{position:absolute;right:8px;top:8px;color:#0369a1;font-weight:900;font-size:.85rem;display:grid;grid-template-columns:repeat(3,1.2em);grid-template-rows:repeat(3,1.2em);place-items:center;background:rgba(255,255,255,.75);border-radius:12px;padding:4px}
 .hidden{display:none!important}
 .result{text-align:center;font-size:1.2rem;line-height:2}
 .note{color:#64748b;line-height:1.7}
@@ -145,7 +145,7 @@ function showRefMap(highlight){
   var big=highlight[c.name];
   svg+='<text class="countyLabel" '+(big?'style="font-size:14px;fill:#7c2d12;stroke:#fff;stroke-width:3px;paint-order:stroke"':'')+' x="'+x.toFixed(0)+'" y="'+y.toFixed(0)+'">'+c.name.replace(/[市縣]$/,'')+'</text>';
  });
- svg+='</svg><div class="compassRose">北 ↑<br>西 ← → 東<br>↓ 南</div></div>';
+ svg+='</svg><div class="compassRose"><span></span><span>北</span><span></span><span>西</span><span>✦</span><span>東</span><span></span><span>南</span><span></span></div></div>';
  $('refMap').innerHTML=svg;
 }
 function qDirection(){
@@ -175,7 +175,7 @@ function qMap(){
  COUNTIES.forEach(function(c){
   svg+='<path class="county" data-name="'+c.name+'" style="fill:#e2e8f0" d="'+PATHS[c.name]+'"><title>'+c.name+'</title></path>';
  });
- svg+='</svg><div class="compassRose">北 ↑<br>西 ← → 東<br>↓ 南</div>';
+ svg+='</svg><div class="compassRose"><span></span><span>北</span><span></span><span>西</span><span>✦</span><span>東</span><span></span><span>南</span><span></span></div>';
  wrap.innerHTML=svg;
  area.appendChild(wrap);
  var nums=PATHS[target.name].match(/-?\d+\.?\d*/g).map(Number);
