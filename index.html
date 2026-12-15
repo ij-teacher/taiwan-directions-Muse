@@ -236,11 +236,11 @@ function qFind(){
  var from,ans,dirKey,tries=0;
  var centers={N:0,NE:45,E:90,SE:135,S:180,SW:225,W:270,NW:315};
  do{
-  from=pick(COUNTIES);dirKey=pick(['N','S','E','W','NE','NW','SE','SW']);
+  from=pick(COUNTIES);dirKey=pick(['N','S','E','W']);
   var cands=COUNTIES.filter(function(c){
    if(c===from||dist(c,from)<0.3)return false;
    var diff=Math.abs(((bearing(c,from)-centers[dirKey]+540)%360)-180);
-   return diff<=16;
+   return diff<=20;
   });
   ans=cands.length?cands.sort(function(x,y){return dist(x,from)-dist(y,from)})[0]:null;
   tries++;
