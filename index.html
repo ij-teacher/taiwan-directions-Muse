@@ -185,7 +185,8 @@ function qMap(){
  var piece=document.createElement('div');
  piece.id='piece';
  piece.style.cssText='width:110px;height:110px;margin:12px auto 4px;cursor:grab;touch-action:none;filter:drop-shadow(0 8px 14px rgba(2,132,199,.35))';
- piece.innerHTML='<svg viewBox="'+(minX-4)+' '+(minY-4)+' '+(pw+8)+' '+(ph+8)+'" style="width:100%;height:100%"><path d="'+PATHS[target.name]+'" style="fill:#f59e0b;stroke:#b45309;stroke-width:2"/></svg>';
+ var fs=Math.max(6,Math.min(pw,ph)/4);
+ piece.innerHTML='<svg viewBox="'+(minX-4)+' '+(minY-4)+' '+(pw+8)+' '+(ph+8)+'" style="width:100%;height:100%"><path d="'+PATHS[target.name]+'" style="fill:#f59e0b;stroke:#b45309;stroke-width:2"/><text x="'+(minX+pw/2)+'" y="'+(minY+ph/2)+'" style="font-size:'+fs+'px;font-weight:900;fill:#7c2d12;stroke:#fff;stroke-width:'+(fs/5)+'px;paint-order:stroke;text-anchor:middle;dominant-baseline:middle">'+target.name+'</text></svg>';
  area.appendChild(piece);
  var hint=document.createElement('div');hint.className='note';hint.style.textAlign='center';
  hint.textContent='拖曳拼圖到正確位置（也可以先點拼圖，再點地圖）';
