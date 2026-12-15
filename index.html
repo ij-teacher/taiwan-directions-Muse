@@ -67,11 +67,12 @@ button:active{transform:scale(.97)}
 <div id="question"></div>
 <div id="area"></div>
 <div id="feedback" aria-live="polite"></div>
+<button id="endBtn" style="width:100%;padding:13px;background:#fff;border:2.5px solid #fca5a5;color:#dc2626;font-weight:800;font-size:1.05rem">結束</button>
 </div>
 </section>
 
 <section id="end" class="card hidden">
-<h2 style="text-align:center;margin-top:0">🎉 完成 10 題！</h2>
+<h2 id="endTitle" style="text-align:center;margin-top:0">🎉 完成 10 題！</h2>
 <div class="result" id="result"></div>
 <button class="primary" id="againBtn">再玩一次</button>
 <button class="mode" id="homeBtn" style="text-align:center">回首頁換模式</button>
@@ -203,8 +204,9 @@ function startGame(){
  nextQuestion();
 }
 function endGame(){
+ $('endTitle').textContent=total>=TOTAL?'🎉 完成 10 題！':'遊戲結束';
  $('game').classList.add('hidden');$('end').classList.remove('hidden');
- var acc=Math.round(correct/total*100);
+ var acc=total?Math.round(correct/total*100):0;
  var avg=correct?(reactionTotal/correct).toFixed(2):'—';
  var elapsed=((Date.now()-startedAt)/1000).toFixed(0);
  var bestKey='twDirBest_'+mode,best=Number(localStorage.getItem(bestKey)||0);
@@ -223,6 +225,7 @@ $('modeFind').onclick=function(){setMode('find')};
 paintMode();
 $('startBtn').onclick=startGame;
 $('againBtn').onclick=startGame;
+$('endBtn').onclick=function(){endGame()};
 $('homeBtn').onclick=function(){$('end').classList.add('hidden');$('start').classList.remove('hidden')};
 </script>
 </body>
