@@ -233,11 +233,12 @@ function qMap(){
  });
 }
 function qFind(){
+ var MAINLAND=COUNTIES.filter(function(c){return ['澎湖縣','金門縣','連江縣'].indexOf(c.name)<0});
  var from,ans,dirKey,tries=0;
  var centers={N:0,NE:45,E:90,SE:135,S:180,SW:225,W:270,NW:315};
  do{
-  from=pick(COUNTIES);dirKey=pick(['N','S','E','W']);
-  var cands=COUNTIES.filter(function(c){
+  from=pick(MAINLAND);dirKey=pick(['N','S','E','W']);
+  var cands=MAINLAND.filter(function(c){
    if(c===from||dist(c,from)<0.3)return false;
    var diff=Math.abs(((bearing(c,from)-centers[dirKey]+540)%360)-180);
    return diff<=20;
@@ -247,7 +248,7 @@ function qFind(){
  }while(!ans&&tries<120);
  var hl2={};hl2[from.name]=1;showRefMap(hl2);
  $('question').innerHTML='從 <span class="place">'+from.name+'</span> 往<span class="place">'+dirLabel(dirKey)+'</span>走，<br>會到哪個縣市？';
- var wrong=COUNTIES.filter(function(c){return c!==ans&&c!==from&&directionOf(c,from)!==dirKey});
+ var wrong=MAINLAND.filter(function(c){return c!==ans&&c!==from&&directionOf(c,from)!==dirKey});
  var options=shuffle([ans].concat(shuffle(wrong).slice(0,3)));
  var area=$('area');area.innerHTML='';
  var box=document.createElement('div');box.className='grid';
