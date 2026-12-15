@@ -110,6 +110,7 @@ function directionOf(a,b){ // a relative to b
  var keys=['N','NE','E','SE','S','SW','W','NW'];
  return keys[Math.round(ang/45)%8];
 }
+function bearing(a,b){var dLat=a.lat-b.lat,dLon=(a.lon-b.lon)*Math.cos(b.lat*Math.PI/180);var ang=Math.atan2(dLon,dLat)*180/Math.PI;return ang<0?ang+360:ang}
 function dirLabel(key){for(var i=0;i<DIRS.length;i++)if(DIRS[i]&&DIRS[i].key===key)return DIRS[i].label;return key}
 function dist(a,b){var x=a.lon-b.lon,y=a.lat-b.lat;return Math.sqrt(x*x+y*y)}
 function answer(ok,sentence,btn){
@@ -233,15 +234,21 @@ function qMap(){
 }
 function qFind(){
  var from,ans,dirKey,tries=0;
+ var centers={N:0,NE:45,E:90,SE:135,S:180,SW:225,W:270,NW:315};
  do{
   from=pick(COUNTIES);dirKey=pick(['N','S','E','W','NE','NW','SE','SW']);
-  var cands=COUNTIES.filter(function(c){return c!==from&&directionOf(c,from)===dirKey&&dist(c,from)>0.25});
+  var cands=COUNTIES.filter(function(c){
+   if(c===from||dist(c,from)<0.3)return false;
+   var diff=Math.abs(((bearing(c,from)-centers[dirKey]+540)%360)-180);
+   return diff<=16;
+  });
   ans=cands.length?cands.sort(function(x,y){return dist(x,from)-dist(y,from)})[0]:null;
   tries++;
- }while(!ans&&tries<80);
+ }while(!ans&&tries<120);
  var hl2={};hl2[from.name]=1;showRefMap(hl2);
  $('question').innerHTML='從 <span class="place">'+from.name+'</span> 往<span class="place">'+dirLabel(dirKey)+'</span>走，<br>會到哪個縣市？';
- var options=shuffle([ans].concat(shuffle(COUNTIES.filter(function(c){return c!==ans&&c!==from})).slice(0,3)));
+ var wrong=COUNTIES.filter(function(c){return c!==ans&&c!==from&&directionOf(c,from)!==dirKey});
+ var options=shuffle([ans].concat(shuffle(wrong).slice(0,3)));
  var area=$('area');area.innerHTML='';
  var box=document.createElement('div');box.className='grid';
  options.forEach(function(c){
