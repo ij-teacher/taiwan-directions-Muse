@@ -34,7 +34,7 @@ button:active{transform:scale(.97)}
 #mapWrap svg{width:100%;height:auto;display:block}
 .county{fill:#fef9c3;stroke:#0284c7;stroke-width:1.4;cursor:pointer}
 .county:active{fill:#bae6fd}
-.countyLabel{font-size:11px;font-weight:700;fill:#075985;text-anchor:middle;pointer-events:none}
+.countyLabel{font-size:9px;font-weight:700;fill:#075985;text-anchor:middle;pointer-events:none}
 .dot{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#fff;border:2.5px solid #0284c7;color:#0369a1;font-size:.62rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0;line-height:1.05;text-align:center}
 .dot:active{transform:scale(.92)}
 .compassRose{position:absolute;right:10px;top:8px;text-align:center;color:#0369a1;font-weight:900;line-height:1.15;font-size:.85rem}
@@ -135,7 +135,7 @@ function nextQuestion(){
  if(mode==='dir')qDirection();else if(mode==='map')qMap();else qFind();
 }
 function showRefMap(highlight){
- var svg='<div id="mapWrap" style="max-width:300px;margin:0 auto 12px"><svg viewBox="0 0 440 480" role="img" aria-label="台灣縣市地圖">';
+ var svg='<div id="mapWrap" style="max-width:260px;margin:0 auto 12px"><svg viewBox="0 0 440 480" role="img" aria-label="台灣縣市地圖">';
  COUNTIES.forEach(function(c){
   var fill=highlight[c.name]?'#fde68a':'#fef9c3';
   svg+='<path class="county" style="fill:'+fill+';cursor:default" d="'+PATHS[c.name]+'"><title>'+c.name+'</title></path>';
@@ -143,7 +143,7 @@ function showRefMap(highlight){
  COUNTIES.forEach(function(c){
   var x=(c.lon-117.9)/(122.3-117.9)*440,y=(26.5-c.lat)/(26.5-21.7)*480;
   var big=highlight[c.name];
-  svg+='<text class="countyLabel" '+(big?'style="font-size:15px;fill:#b45309"':'')+' x="'+x.toFixed(0)+'" y="'+y.toFixed(0)+'">'+c.name.replace(/[市縣]$/,'')+'</text>';
+  svg+='<text class="countyLabel" '+(big?'style="font-size:12px;fill:#b45309"':'')+' x="'+x.toFixed(0)+'" y="'+y.toFixed(0)+'">'+c.name.replace(/[市縣]$/,'')+'</text>';
  });
  svg+='</svg><div class="compassRose">北 ↑<br>西 ← → 東<br>↓ 南</div></div>';
  $('refMap').innerHTML=svg;
