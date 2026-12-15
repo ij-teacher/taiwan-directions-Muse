@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>台灣方位大冒險</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:linear-gradient(160deg,#ecfeff,#eff6ff 55%,#fefce8);color:#111827;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:18px 14px}
+main{width:100%;max-width:520px}
+h1{text-align:center;margin:8px 0 2px;font-size:1.9rem}
+.sub{text-align:center;color:#64748b;margin:0 0 16px;font-weight:700;letter-spacing:.1em}
+.card{background:rgba(255,255,255,.95);border-radius:26px;padding:22px;box-shadow:0 18px 42px rgba(14,116,144,.16)}
+.hud{display:flex;gap:10px;margin-bottom:12px}
+.hud div{flex:1;background:#fff;border-radius:16px;padding:9px;text-align:center;font-weight:800;box-shadow:0 8px 18px rgba(14,116,144,.12)}
+.hud small{display:block;color:#94a3b8;font-size:.72rem}
+button{font:inherit;border:0;cursor:pointer;border-radius:18px;transition:transform .08s,background .15s}
+button:active{transform:scale(.97)}
+.primary{width:100%;padding:17px;background:linear-gradient(135deg,#0891b2,#2563eb);color:#fff;font-size:1.3rem;font-weight:900;box-shadow:0 14px 28px rgba(37,99,235,.3)}
+.mode{width:100%;text-align:left;padding:16px 18px;margin:10px 0;background:#f0f9ff;border:2.5px solid #bae6fd;font-size:1.15rem;font-weight:800;line-height:1.55}
+.mode small{font-weight:600;color:#64748b}
+.mode.on{background:linear-gradient(135deg,#0891b2,#2563eb);color:#fff;border-color:transparent}
+.mode.on small{color:#e0f2fe}
+#question{font-size:1.55rem;font-weight:900;text-align:center;line-height:1.55;margin:8px 0 14px}
+#question .place{color:#0369a1}
+#feedback{text-align:center;min-height:2.2rem;font-weight:800;font-size:1.1rem;margin:10px 0}
+.compass{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:340px;margin:0 auto}
+.dir{padding:16px 4px;font-size:1.25rem;font-weight:800;background:#f8fafc;border:2.5px solid #b6c2d9}
+.dir small{display:block;font-size:.72rem;color:#94a3b8;font-weight:600}
+.center{display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:#94a3b8}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choice{padding:18px 8px;font-size:1.5rem;background:#f8fafc;border:2.5px solid #b6c2d9}
+#mapWrap{position:relative;width:100%;aspect-ratio:4/4.6;background:linear-gradient(180deg,#e0f2fe,#f0fdf4);border-radius:20px;border:2px solid #bae6fd;overflow:hidden}
+.dot{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#fff;border:2.5px solid #0284c7;color:#0369a1;font-size:.62rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0;line-height:1.05;text-align:center}
+.dot:active{transform:scale(.92)}
+.compassRose{position:absolute;right:10px;top:8px;text-align:center;color:#0369a1;font-weight:900;line-height:1.15;font-size:.85rem}
+.hidden{display:none!important}
+.result{text-align:center;font-size:1.2rem;line-height:2}
+.note{color:#64748b;line-height:1.7}
+</style>
+</head>
+<body>
+<main>
+<h1>🧭 台灣方位大冒險</h1>
+<p class="sub">全台灣 22 縣市 · 方位練習</p>
+
+<section id="start" class="card">
+<p class="note">用方位說一說台灣的縣市在哪裡：<strong>北邊、南邊、東邊、西邊、東北方、東南方、西北方、西南方</strong>。每局 20 題，答得越快分數越高！</p>
+<button class="mode" id="modeDir">🗺️ 模式一：說方位<br><small>「花蓮在台北的哪一邊？」選出正確方位</small></button>
+<button class="mode" id="modeMap">📍 模式二：地圖找縣市<br><small>看地圖，點出題目說的縣市位置</small></button>
+<button class="mode" id="modeFind">🚶 模式三：往那邊走<br><small>「從台中往南走，會到哪個縣市？」</small></button>
+<button class="primary" id="startBtn" style="margin-top:8px">開始遊戲</button>
+</section>
+
+<section id="game" class="hidden">
+<div class="hud">
+<div><small>題目</small><span id="progress">1/20</span></div>
+<div><small>分數</small><span id="score">0</span></div>
+<div><small>連擊</small><span id="streak">0</span></div>
+</div>
+<div class="card">
+<div id="question"></div>
+<div id="area"></div>
+<div id="feedback" aria-live="polite"></div>
+</div>
+</section>
+
+<section id="end" class="card hidden">
+<h2 style="text-align:center;margin-top:0">🎉 完成 20 題！</h2>
+<div class="result" id="result"></div>
+<button class="primary" id="againBtn">再玩一次</button>
+<button class="mode" id="homeBtn" style="text-align:center">回首頁換模式</button>
+</section>
+</main>
+<script>
+var COUNTIES=[
+ {name:'基隆市',lat:25.13,lon:121.74},{name:'台北市',lat:25.03,lon:121.56},
+ {name:'新北市',lat:24.95,lon:121.45},{name:'桃園市',lat:24.99,lon:121.30},
+ {name:'新竹市',lat:24.80,lon:120.97},{name:'新竹縣',lat:24.72,lon:121.10},
+ {name:'苗栗縣',lat:24.56,lon:120.82},{name:'台中市',lat:24.14,lon:120.68},
+ {name:'彰化縣',lat:23.99,lon:120.48},{name:'南投縣',lat:23.96,lon:120.97},
+ {name:'雲林縣',lat:23.71,lon:120.43},{name:'嘉義市',lat:23.48,lon:120.45},
+ {name:'嘉義縣',lat:23.44,lon:120.62},{name:'台南市',lat:23.05,lon:120.32},
+ {name:'高雄市',lat:22.85,lon:120.55},{name:'屏東縣',lat:22.55,lon:120.55},
+ {name:'宜蘭縣',lat:24.70,lon:121.75},{name:'花蓮縣',lat:23.85,lon:121.45},
+ {name:'台東縣',lat:22.75,lon:121.05},{name:'澎湖縣',lat:23.57,lon:119.58},
+ {name:'金門縣',lat:24.45,lon:118.32},{name:'連江縣',lat:26.15,lon:119.95}
+];
+var DIRS=[
+ {key:'NW',label:'西北方',py:'xīběifāng'},{key:'N',label:'北邊',py:'běibiān'},{key:'NE',label:'東北方',py:'dōngběifāng'},
+ {key:'W',label:'西邊',py:'xībiān'},null,{key:'E',label:'東邊',py:'dōngbiān'},
+ {key:'SW',label:'西南方',py:'xīnánfāng'},{key:'S',label:'南邊',py:'nánbiān'},{key:'SE',label:'東南方',py:'dōngnánfāng'}
+];
+var mode=localStorage.getItem('twDirMode')||'dir';
+var score=0,streak=0,bestStreak=0,correct=0,total=0,locked=false,shownAt=0,reactionTotal=0,startedAt=0,TOTAL=20;
+var $=function(id){return document.getElementById(id)};
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function directionOf(a,b){ // a relative to b
+ var dLat=a.lat-b.lat,dLon=(a.lon-b.lon)*Math.cos(b.lat*Math.PI/180);
+ var ang=Math.atan2(dLon,dLat)*180/Math.PI; if(ang<0)ang+=360;
+ var keys=['N','NE','E','SE','S','SW','W','NW'];
+ return keys[Math.round(ang/45)%8];
+}
+function dirLabel(key){for(var i=0;i<DIRS.length;i++)if(DIRS[i]&&DIRS[i].key===key)return DIRS[i].label;return key}
+function dist(a,b){var x=a.lon-b.lon,y=a.lat-b.lat;return Math.sqrt(x*x+y*y)}
+function answer(ok,sentence,btn){
+ if(locked)return;locked=true;total++;
+ var reaction=(Date.now()-shownAt)/1000,fb=$('feedback');
+ if(ok){
+  correct++;streak++;bestStreak=Math.max(bestStreak,streak);reactionTotal+=reaction;
+  var bonus=Math.max(0,Math.round(20*(1-reaction/4)));
+  var pts=10+bonus+Math.min(streak-1,10)*2;score+=pts;
+  fb.innerHTML='✅ 答對了！+'+pts+'<br>'+sentence;fb.style.color='#15803d';
+  if(btn)btn.style.background='#bbf7d0';
+ }else{
+  streak=0;fb.innerHTML='❌ '+sentence;fb.style.color='#dc2626';
+  if(btn)btn.style.background='#fecaca';
+ }
+ $('score').textContent=score;$('streak').textContent=streak;
+ setTimeout(function(){total>=TOTAL?endGame():nextQuestion()},1500);
+}
+function nextQuestion(){
+ locked=false;shownAt=Date.now();
+ $('progress').textContent=(total+1)+'/'+TOTAL;
+ $('feedback').textContent='';
+ if(mode==='dir')qDirection();else if(mode==='map')qMap();else qFind();
+}
+function qDirection(){
+ var a,b,tries=0;
+ do{a=pick(COUNTIES);b=pick(COUNTIES);tries++}while((a===b||dist(a,b)<0.35)&&tries<60);
+ var ans=directionOf(a,b);
+ $('question').innerHTML='<span class="place">'+a.name+'</span> 在 <span class="place">'+b.name+'</span> 的哪一邊？';
+ var area=$('area');area.innerHTML='';
+ var box=document.createElement('div');box.className='compass';
+ DIRS.forEach(function(d){
+  if(!d){var c=document.createElement('div');c.className='center';c.textContent='🧭';box.appendChild(c);return}
+  var btn=document.createElement('button');btn.className='dir';
+  btn.innerHTML=d.label+'<small>'+d.py+'</small>';
+  btn.onclick=function(){answer(d.key===ans,a.name+'在'+b.name+'的'+dirLabel(ans)+'。',btn)};
+  box.appendChild(btn);
+ });
+ area.appendChild(box);
+}
+function qMap(){
+ var target=pick(COUNTIES);
+ $('question').innerHTML='請點出 <span class="place">'+target.name+'</span> 的位置';
+ var area=$('area');area.innerHTML='';
+ var wrap=document.createElement('div');wrap.id='mapWrap';
+ wrap.innerHTML='<div class="compassRose">北 ↑<br>西 ← → 東<br>↓ 南</div>';
+ COUNTIES.forEach(function(c){
+  var btn=document.createElement('button');btn.className='dot';
+  btn.style.left=((c.lon-117.9)/(122.3-117.9)*100)+'%';
+  btn.style.top=((26.5-c.lat)/(26.5-21.7)*100)+'%';
+  btn.textContent=c.name.replace(/[市縣]$/,'');
+  btn.setAttribute('aria-label',c.name);
+  btn.onclick=function(){
+   var ok=c===target;
+   if(!ok){ // highlight correct
+    var dots=wrap.querySelectorAll('.dot');
+    COUNTIES.forEach(function(cc,i){if(cc===target)dots[i].style.background='#bbf7d0'});
+   }
+   answer(ok,ok?target.name+'在這裡！':'這是'+c.name+'，'+target.name+'在綠色的地方。',btn);
+  };
+  wrap.appendChild(btn);
+ });
+ area.appendChild(wrap);
+}
+function qFind(){
+ var from,ans,dirKey,tries=0;
+ do{
+  from=pick(COUNTIES);dirKey=pick(['N','S','E','W','NE','NW','SE','SW']);
+  var cands=COUNTIES.filter(function(c){return c!==from&&directionOf(c,from)===dirKey&&dist(c,from)>0.25});
+  ans=cands.length?cands.sort(function(x,y){return dist(x,from)-dist(y,from)})[0]:null;
+  tries++;
+ }while(!ans&&tries<80);
+ $('question').innerHTML='從 <span class="place">'+from.name+'</span> 往<span class="place">'+dirLabel(dirKey)+'</span>走，<br>會到哪個縣市？';
+ var options=shuffle([ans].concat(shuffle(COUNTIES.filter(function(c){return c!==ans&&c!==from})).slice(0,3)));
+ var area=$('area');area.innerHTML='';
+ var box=document.createElement('div');box.className='grid';
+ options.forEach(function(c){
+  var btn=document.createElement('button');btn.className='choice';btn.textContent=c.name;
+  btn.onclick=function(){answer(c===ans,ans.name+'在'+from.name+'的'+dirLabel(dirKey)+'。',btn)};
+  box.appendChild(btn);
+ });
+ area.appendChild(box);
+}
+function startGame(){
+ score=0;streak=0;bestStreak=0;correct=0;total=0;reactionTotal=0;startedAt=Date.now();
+ $('score').textContent=0;$('streak').textContent=0;
+ $('start').classList.add('hidden');$('end').classList.add('hidden');$('game').classList.remove('hidden');
+ nextQuestion();
+}
+function endGame(){
+ $('game').classList.add('hidden');$('end').classList.remove('hidden');
+ var acc=Math.round(correct/total*100);
+ var avg=correct?(reactionTotal/correct).toFixed(2):'—';
+ var elapsed=((Date.now()-startedAt)/1000).toFixed(0);
+ var bestKey='twDirBest_'+mode,best=Number(localStorage.getItem(bestKey)||0);
+ if(score>best){best=score;localStorage.setItem(bestKey,best)}
+ $('result').innerHTML='分數：<strong>'+score+'</strong><br>答對：'+correct+' / '+total+'（'+acc+'%）<br>平均反應：'+avg+' 秒 · 總時間：'+elapsed+' 秒<br>最高連擊：'+bestStreak+'<br>最佳分數：'+best;
+}
+function paintMode(){
+ $('modeDir').classList.toggle('on',mode==='dir');
+ $('modeMap').classList.toggle('on',mode==='map');
+ $('modeFind').classList.toggle('on',mode==='find');
+}
+function setMode(m){mode=m;localStorage.setItem('twDirMode',m);paintMode()}
+$('modeDir').onclick=function(){setMode('dir')};
+$('modeMap').onclick=function(){setMode('map')};
+$('modeFind').onclick=function(){setMode('find')};
+paintMode();
+$('startBtn').onclick=startGame;
+$('againBtn').onclick=startGame;
+$('homeBtn').onclick=function(){$('end').classList.add('hidden');$('start').classList.remove('hidden')};
+</script>
+</body>
+</html>
