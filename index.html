@@ -68,6 +68,7 @@ button:active{transform:scale(.97)}
 <div id="question"></div>
 <div id="area"></div>
 <div id="feedback" aria-live="polite"></div>
+<button id="replayBtn" style="width:100%;padding:13px;margin-bottom:8px;background:#f0f9ff;border:2.5px solid #7dd3fc;color:#0369a1;font-weight:800;font-size:1.05rem;border-radius:18px">重玩</button>
 <button id="endBtn" style="width:100%;padding:13px;background:#fff;border:2.5px solid #fca5a5;color:#dc2626;font-weight:800;font-size:1.05rem">結束</button>
 </div>
 </section>
@@ -287,6 +288,7 @@ $('modeFind').onclick=function(){setMode('find')};
 paintMode();
 $('startBtn').onclick=startGame;
 $('againBtn').onclick=startGame;
+$('replayBtn').onclick=function(){startGame()};
 $('endBtn').onclick=function(){endGame()};
 $('homeBtn').onclick=function(){$('end').classList.add('hidden');$('start').classList.remove('hidden')};
 </script>
