@@ -135,7 +135,7 @@ function nextQuestion(){
  if(mode==='dir')qDirection();else if(mode==='map')qMap();else qFind();
 }
 function showRefMap(highlight){
- var svg='<div id="mapWrap" style="max-width:260px;margin:0 auto 12px"><svg viewBox="0 0 440 480" role="img" aria-label="台灣縣市地圖">';
+ var svg='<div id="mapWrap" style="max-width:380px;margin:0 auto 12px"><svg viewBox="0 0 440 480" role="img" aria-label="台灣縣市地圖">';
  COUNTIES.forEach(function(c){
   var fill=highlight[c.name]?'#fde68a':'#fef9c3';
   svg+='<path class="county" style="fill:'+fill+';cursor:default" d="'+PATHS[c.name]+'"><title>'+c.name+'</title></path>';
